@@ -128,5 +128,4 @@ make crosscheck  # compare against DCMTK dcmdump (needs dcmdump)
 
 ## License
 
-License file to be added by the maintainer via GitHub. Third-party
-dependencies and data are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+This project is licensed under the MIT License. See the LICENSE file for details. Third-party dependencies and data are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
