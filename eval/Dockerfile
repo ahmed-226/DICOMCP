@@ -1,4 +1,4 @@
-# dicomdiag evaluation container. Build: docker build -f eval/Dockerfile -t dicomdiag-eval .
+# dicomcp evaluation container. Build: docker build -f eval/Dockerfile -t dicomcp-eval .
 # NOTE: pin the base image by digest for fully reproducible rebuilds (see eval/README.md).
 FROM python:3.12-slim
 
@@ -18,10 +18,10 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install --no-cache-dir .
 
-RUN useradd --create-home --uid 10001 dicomdiag \
+RUN useradd --create-home --uid 10001 dicomcp \
     && mkdir -p /work/cases /work/out \
-    && chown -R dicomdiag:dicomdiag /work /app
-USER dicomdiag
+    && chown -R dicomcp:dicomcp /work /app
+USER dicomcp
 
 # Mounts (set at `docker run`):
 #   -v ./eval-cases:/work/cases:ro    anonymized case_*.dcm ONLY (no answers.json)

@@ -3,8 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from dicomdiag.checks.base import Finding
-from dicomdiag.sanitize import sanitize_evidence
+from dicomcp.checks.base import Finding
+from dicomcp.sanitize import sanitize_evidence
 
 
 def verdict_for(findings: list[Finding]) -> str:

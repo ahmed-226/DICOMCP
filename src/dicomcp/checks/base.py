@@ -6,7 +6,7 @@ import struct
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
-from dicomdiag.dictionary import KEYWORD_TO_TAG
+from dicomcp.dictionary import KEYWORD_TO_TAG
 
 Category = Literal["container", "structural", "transfer_syntax", "semantic", "encoding"]
 Severity = Literal["fatal", "error", "warning", "info"]

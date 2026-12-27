@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dicomdiag.checks.base import FileContext, Finding
+from dicomcp.checks.base import FileContext, Finding
 
 
 def check_dicm_marker(ctx: FileContext) -> list[Finding]:

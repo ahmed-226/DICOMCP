@@ -15,7 +15,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from dicomdiag.runner import compare_readers, diagnose_path  # noqa: E402
+from dicomcp.runner import compare_readers, diagnose_path  # noqa: E402
 
 
 def main() -> int:

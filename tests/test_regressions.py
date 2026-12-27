@@ -3,9 +3,9 @@
 import json
 from pathlib import Path
 
-from dicomdiag.io.tokenizer import tokenize_bytes
-from dicomdiag.registry.codes import REGISTRY
-from dicomdiag.runner import validate
+from dicomcp.io.tokenizer import tokenize_bytes
+from dicomcp.registry.codes import REGISTRY
+from dicomcp.runner import validate
 
 REGRESSIONS = Path(__file__).resolve().parent / "regressions"
 

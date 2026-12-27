@@ -19,7 +19,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from dicomdiag.registry.codes import REGISTRY  # noqa: E402
+from dicomcp.registry.codes import REGISTRY  # noqa: E402
 
 CODE_RE = re.compile(r"CODE:\s*([A-Z][A-Z_]+|NONE)\b")
 

@@ -1,7 +1,7 @@
 from conftest import FIXTURE_EXPECTED, fixture_path
 
-from dicomdiag.registry.codes import REGISTRY
-from dicomdiag.runner import diagnose_path, validate_directory
+from dicomcp.registry.codes import REGISTRY
+from dicomcp.runner import diagnose_path, validate_directory
 
 CATEGORIES = {"container", "structural", "transfer_syntax", "semantic", "encoding"}
 SEVERITIES = {"fatal", "error", "warning", "info"}

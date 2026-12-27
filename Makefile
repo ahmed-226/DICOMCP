@@ -23,7 +23,7 @@ crosscheck:
 	$(PYTHON) scripts/crosscheck_dcmdump.py --report docs/crosscheck.md
 
 eval-build:
-	docker build -f eval/Dockerfile -t dicomdiag-eval .
+	docker build -f eval/Dockerfile -t dicomcp-eval .
 
 # Usage: make eval-run MODEL=provider/model CONDITION=tools OUT=eval/results/run.jsonl
 MODEL ?=

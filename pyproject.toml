@@ -3,29 +3,27 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dicomdiag"
+name = "dicomcp"
 version = "0.1.0"
 description = "MCP server that diagnoses why a DICOM file fails to load"
-license = { text = "MIT" }
 requires-python = ">=3.10"
-# TODO(owner): add Homepage/Repository URLs below once a git remote exists.
-# [project.urls]
-# Homepage = "https://github.com/<owner>/<repo>"
-# Repository = "https://github.com/<owner>/<repo>"
-authors = [{ name = "dicomdiag contributors" }]
+authors = [{ name = "Ahmed Mahmoud" }]
 keywords = ["DICOM", "MCP", "diagnostics", "medical-imaging"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
 dependencies = [
     "pydicom>=2.4,<4",
     "mcp>=1.2,<2",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ahmed-226/dicomcp"
+Repository = "https://github.com/ahmed-226/dicomcp"
 
 [project.optional-dependencies]
 # Backwards-compatible alias for the old `.[test]` extra.
@@ -40,7 +38,7 @@ dev = [
 readers = ["gdcm"]
 
 [project.scripts]
-dicomdiag = "dicomdiag.server:main"
+dicomcp = "dicomcp.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

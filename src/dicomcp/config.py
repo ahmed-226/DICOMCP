@@ -1,8 +1,8 @@
 """Runtime configuration: allowed directories and file-size cap.
 
-Allowlists come from ``DICOMDIAG_ALLOWED_DIRS`` (``os.pathsep``-separated);
+Allowlists come from ``DICOMCP_ALLOWED_DIRS`` (``os.pathsep``-separated);
 when unset, only the current working directory is readable. The size cap
-comes from ``DICOMDIAG_MAX_FILE_BYTES`` (default 512 MiB). Error messages
+comes from ``DICOMCP_MAX_FILE_BYTES`` (default 512 MiB). Error messages
 never echo a full requested path — only the basename — so identifying
 directory names cannot leak into logs or tool output.
 """
@@ -42,14 +42,14 @@ class FileTooLargeError(ValueError):
 
 
 def allowed_dirs() -> list[Path]:
-    raw = os.environ.get("DICOMDIAG_ALLOWED_DIRS", "")
+    raw = os.environ.get("DICOMCP_ALLOWED_DIRS", "")
     parts = [p.strip() for p in raw.split(os.pathsep) if p.strip()]
     dirs = [Path(p).expanduser() for p in parts] if parts else [Path.cwd()]
     return [d.resolve() for d in dirs]
 
 
 def max_file_bytes() -> int:
-    raw = os.environ.get("DICOMDIAG_MAX_FILE_BYTES", "")
+    raw = os.environ.get("DICOMCP_MAX_FILE_BYTES", "")
     try:
         value = int(raw) if raw else DEFAULT_MAX_FILE_BYTES
     except ValueError:

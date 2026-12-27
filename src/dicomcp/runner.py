@@ -10,30 +10,30 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
-from dicomdiag.checks.base import Detector, FileContext, Finding
-from dicomdiag.checks.container import check_dicm_marker
-from dicomdiag.checks.encoding import check_character_set
-from dicomdiag.checks.semantic import (
+from dicomcp.checks.base import Detector, FileContext, Finding
+from dicomcp.checks.container import check_dicm_marker
+from dicomcp.checks.encoding import check_character_set
+from dicomcp.checks.semantic import (
     check_cross_field_consistency,
     check_pixel_length,
     check_required_attributes,
     expected_pixel_bytes,
 )
-from dicomdiag.checks.structural import (
+from dicomcp.checks.structural import (
     check_length_overrun,
     check_odd_length,
     check_parse_limit,
     check_unclosed_undefined_length,
     check_unknown_parse_issue,
 )
-from dicomdiag.checks.transfer import check_transfer_syntax
-from dicomdiag.config import read_allowed_file, resolve_allowed_path
-from dicomdiag.dictionary import REDACTED_KEYWORDS, format_tag, keyword_for
-from dicomdiag.io.tokenizer import load_context
-from dicomdiag.registry.codes import REGISTRY
-from dicomdiag.registry.transfer_syntaxes import lookup
-from dicomdiag.report import Report, finding_to_dict, verdict_for
-from dicomdiag.sanitize import sanitize_text
+from dicomcp.checks.transfer import check_transfer_syntax
+from dicomcp.config import read_allowed_file, resolve_allowed_path
+from dicomcp.dictionary import REDACTED_KEYWORDS, format_tag, keyword_for
+from dicomcp.io.tokenizer import load_context
+from dicomcp.registry.codes import REGISTRY
+from dicomcp.registry.transfer_syntaxes import lookup
+from dicomcp.report import Report, finding_to_dict, verdict_for
+from dicomcp.sanitize import sanitize_text
 
 
 @dataclass(frozen=True)
@@ -394,7 +394,7 @@ def _clean_error(exc: BaseException, resolved: Path) -> str:
 
 
 def _find_dcmdump() -> Path | None:
-    env = os.environ.get("DICOMDIAG_DCMDUMP")
+    env = os.environ.get("DICOMCP_DCMDUMP")
     if env and Path(env).exists():
         return Path(env)
     repo_root = Path(__file__).resolve().parents[2]
@@ -457,7 +457,7 @@ def compare_readers(path: str | Path) -> dict[str, Any]:
     if exe is None:
         readers["dcmdump"] = {
             "status": "unavailable",
-            "message": "DCMTK not found under tools/ (set DICOMDIAG_DCMDUMP)",
+            "message": "DCMTK not found under tools/ (set DICOMCP_DCMDUMP)",
         }
     else:
         try:

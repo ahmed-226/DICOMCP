@@ -37,4 +37,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build evaluation image
-        run: docker build -f eval/Dockerfile -t dicomdiag-eval:ci .
+        run: docker build -f eval/Dockerfile -t dicomcp-eval:ci .

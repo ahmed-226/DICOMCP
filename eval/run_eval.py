@@ -2,7 +2,7 @@
 
 Prepares anonymized cases (``case_001.dcm`` ...) in a fresh workdir that
 contains ONLY the case files plus (for the tools condition) an
-``opencode.json`` registering the dicomdiag MCP server. The answer key
+``opencode.json`` registering the dicomcp MCP server. The answer key
 (``eval/answers.json``) is never copied into the workdir. Each scenario runs
 in a fresh ``opencode run --standalone`` session under a chosen model,
 optionally with repeated runs per (model, condition) chunked for the shell
@@ -63,7 +63,7 @@ SCENARIOS: list[tuple[str, list[str]]] = [
 ]
 
 PROMPT_TOOLS = (
-    "Use only the dicomdiag MCP tools and no file reading or shell commands. "
+    "Use only the dicomcp MCP tools and no file reading or shell commands. "
     "A viewer failed to load {path} . Diagnose it and reply with exactly: "
     "first line CODE: followed by the failure code name (or NONE if the file "
     "is fine), then one sentence why."
@@ -81,7 +81,7 @@ PROMPT_BASELINE = (
 
 def blind_blobs() -> list[tuple[str, bytes, list[str]]]:
     """Held-out generated variants (deterministic; NOT tuned on — see README)."""
-    from dicomdiag.io.tokenizer import tokenize_bytes
+    from dicomcp.io.tokenizer import tokenize_bytes
 
     valid = (FIXTURES / "valid.dcm").read_bytes()
     out: list[tuple[str, bytes, list[str]]] = []
@@ -136,9 +136,9 @@ def prepare(workdir: Path, condition: str) -> list[dict]:
                     "$schema": "https://opencode.ai/config.json",
                     "mcp": {
                         "servers": {
-                            "dicomdiag": {
+                            "dicomcp": {
                                 "type": "local",
-                                "command": [python_exe, "-m", "dicomdiag.server"],
+                                "command": [python_exe, "-m", "dicomcp.server"],
                                 "cwd": ".",
                                 "protocol": "legacy",
                                 "codemode": False,
@@ -233,7 +233,7 @@ def main() -> int:
         workdir = (
             Path(args.workdir)
             if args.workdir
-            else Path(tempfile.mkdtemp(prefix=f"dicomdiag-eval-{condition}-"))
+            else Path(tempfile.mkdtemp(prefix=f"dicomcp-eval-{condition}-"))
         )
         cases = prepare(workdir, condition)
         prepared_any = True

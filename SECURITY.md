@@ -1,12 +1,12 @@
 # Security model
 
-dicomdiag is a local, read-only MCP server that inspects untrusted DICOM
+dicomcp is a local, read-only MCP server that inspects untrusted DICOM
 files. This document describes the threat model and what is — and is not —
 mitigated.
 
 ## Medical disclaimer
 
-dicomdiag is a **file-diagnostic tool, not a medical device**. It must not
+dicomcp is a **file-diagnostic tool, not a medical device**. It must not
 be used for clinical decisions, diagnosis, or treatment. It only reports
 byte-level and structural properties of a DICOM *file*.
 
@@ -23,17 +23,17 @@ byte-level and structural properties of a DICOM *file*.
 
 ## Mitigations (implemented and tested)
 
-- **Path allowlist** — `DICOMDIAG_ALLOWED_DIRS` (`os.pathsep`-separated;
+- **Path allowlist** — `DICOMCP_ALLOWED_DIRS` (`os.pathsep`-separated;
   default: current working directory only). Paths are resolved
-  (`symlinks`/`..` collapsed) before the check (`src/dicomdiag/config.py`).
+  (`symlinks`/`..` collapsed) before the check (`src/dicomcp/config.py`).
   Tests cover traversal, absolute-path escape and symlink escape (the
   symlink test skips on Windows without the required privilege).
-- **Size cap** — files larger than `DICOMDIAG_MAX_FILE_BYTES` (default
+- **Size cap** — files larger than `DICOMCP_MAX_FILE_BYTES` (default
   512 MiB) are rejected whole with a structured error. The file is held in
   memory, so this also bounds memory (see Limitations).
 - **Parse resource limits** — element count, sequence depth and parse
-  time budget (`DICOMDIAG_MAX_ELEMENTS`, `DICOMDIAG_MAX_DEPTH`,
-  `DICOMDIAG_PARSE_TIME_BUDGET_SEC`) yield a `PARSE_LIMIT_EXCEEDED`
+  time budget (`DICOMCP_MAX_ELEMENTS`, `DICOMCP_MAX_DEPTH`,
+  `DICOMCP_PARSE_TIME_BUDGET_SEC`) yield a `PARSE_LIMIT_EXCEEDED`
   finding instead of a hang. A seeded fuzz harness (10,000 iterations,
   0 crashes/hangs/unregistered codes; see `CHANGELOG.md`) exercises this.
 - **Sanitization** — every file-derived string in tool output has control
@@ -46,10 +46,10 @@ byte-level and structural properties of a DICOM *file*.
   Error messages echo basenames only, never full requested paths.
 - **Read-only** — the server never writes or modifies files. The only
   subprocess it runs is an optional, read-only `dcmdump` invocation with
-  a 30 s timeout (`compare_readers`), located via `DICOMDIAG_DCMDUMP` or
+  a 30 s timeout (`compare_readers`), located via `DICOMCP_DCMDUMP` or
   a local `tools/` install; missing tools report `unavailable`.
 - **Registry discipline** — detectors may only emit codes from the fixed
-  registry (`src/dicomdiag/registry/codes.py`); an unregistered code
+  registry (`src/dicomcp/registry/codes.py`); an unregistered code
   raises instead of reaching the agent.
 
 ## What is NOT mitigated / residual risks
@@ -67,7 +67,7 @@ byte-level and structural properties of a DICOM *file*.
   session as a matter of policy (the server itself is read-only).
 - **Whole file in memory** under the size cap: a legitimate 500 MB file
   can still use ~500 MB RAM per call. Lower
-  `DICOMDIAG_MAX_FILE_BYTES` for constrained hosts.
+  `DICOMCP_MAX_FILE_BYTES` for constrained hosts.
 - **No authentication/transport security**: the server speaks stdio to a
   local MCP client. It does not listen on a network port; do not expose
   it as one without adding your own auth/TLS in front.

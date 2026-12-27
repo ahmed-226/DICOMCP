@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from dicomdiag.checks.base import FileContext, Finding
+from dicomcp.checks.base import FileContext, Finding
 
 KNOWN_CHARSETS = {
     "ISO_IR 100",

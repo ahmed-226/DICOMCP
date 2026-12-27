@@ -1,7 +1,7 @@
 import pytest
 from conftest import FIXTURE_EXPECTED, fixture_path
 
-from dicomdiag.runner import check_pixel_data, diagnose_path
+from dicomcp.runner import check_pixel_data, diagnose_path
 
 
 @pytest.mark.parametrize("name,expected", FIXTURE_EXPECTED.items(), ids=list(FIXTURE_EXPECTED))

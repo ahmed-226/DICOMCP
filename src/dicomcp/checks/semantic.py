@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import struct
 
-from dicomdiag.checks.base import FileContext, Finding
-from dicomdiag.dictionary import KEYWORD_TO_TAG, format_tag
-from dicomdiag.registry.transfer_syntaxes import lookup
+from dicomcp.checks.base import FileContext, Finding
+from dicomcp.dictionary import KEYWORD_TO_TAG, format_tag
+from dicomcp.registry.transfer_syntaxes import lookup
 
 IMAGE_STORAGE_SOP_CLASSES = {
     "1.2.840.10008.5.1.4.1.1.1": "CR Image Storage",

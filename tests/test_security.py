@@ -5,18 +5,18 @@ import os
 import pytest
 from conftest import fixture_path
 
-from dicomdiag import server
-from dicomdiag.config import FileTooLargeError, PathNotAllowedError
-from dicomdiag.io.tokenizer import ParseLimits, load_context, tokenize_bytes
-from dicomdiag.runner import diagnose_path, dump_tags, validate
-from dicomdiag.sanitize import sanitize_text
+from dicomcp import server
+from dicomcp.config import FileTooLargeError, PathNotAllowedError
+from dicomcp.io.tokenizer import ParseLimits, load_context, tokenize_bytes
+from dicomcp.runner import diagnose_path, dump_tags, validate
+from dicomcp.sanitize import sanitize_text
 
 
 @pytest.fixture()
 def allowed(tmp_path, monkeypatch):
     allowed_dir = tmp_path / "allowed"
     allowed_dir.mkdir()
-    monkeypatch.setenv("DICOMDIAG_ALLOWED_DIRS", str(allowed_dir))
+    monkeypatch.setenv("DICOMCP_ALLOWED_DIRS", str(allowed_dir))
     return allowed_dir
 
 
@@ -57,14 +57,14 @@ def test_symlink_escape_rejected(tmp_path, allowed):
 
 
 def test_default_allowlist_is_cwd(tmp_path, monkeypatch):
-    monkeypatch.delenv("DICOMDIAG_ALLOWED_DIRS", raising=False)
+    monkeypatch.delenv("DICOMCP_ALLOWED_DIRS", raising=False)
     monkeypatch.chdir(tmp_path)
     target = _copy_valid(tmp_path / "here.dcm")
     assert load_context(target).elements
 
 
 def test_oversized_file_structured_error(allowed, monkeypatch):
-    monkeypatch.setenv("DICOMDIAG_MAX_FILE_BYTES", "10")
+    monkeypatch.setenv("DICOMCP_MAX_FILE_BYTES", "10")
     target = allowed / "big.dcm"
     target.write_bytes(b"x" * 100)
     with pytest.raises(FileTooLargeError) as excinfo:

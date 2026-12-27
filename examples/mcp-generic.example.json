@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "dicomdiag": {
+    "dicomcp": {
       "command": "python",
-      "args": ["-m", "dicomdiag.server"],
+      "args": ["-m", "dicomcp.server"],
       "env": {
-        "DICOMDIAG_ALLOWED_DIRS": "."
+        "DICOMCP_ALLOWED_DIRS": "."
       }
     }
   }

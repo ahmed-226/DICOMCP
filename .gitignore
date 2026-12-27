@@ -34,3 +34,9 @@ Thumbs.db
 .vscode/
 *.swp
 *~
+
+# Developer-only notes (not shipped)
+dev/
+
+# Local OpenCode config (use examples/opencode.example.json)
+opencode.json

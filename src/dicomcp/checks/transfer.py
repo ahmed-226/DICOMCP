@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dicomdiag.checks.base import FileContext, Finding
-from dicomdiag.registry.transfer_syntaxes import lookup
+from dicomcp.checks.base import FileContext, Finding
+from dicomcp.registry.transfer_syntaxes import lookup
 
 
 def check_transfer_syntax(ctx: FileContext) -> list[Finding]:

@@ -17,9 +17,9 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from dicomdiag.io.tokenizer import ParseLimits, tokenize_bytes
-from dicomdiag.registry.codes import REGISTRY
-from dicomdiag.runner import validate
+from dicomcp.io.tokenizer import ParseLimits, tokenize_bytes
+from dicomcp.registry.codes import REGISTRY
+from dicomcp.runner import validate
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = REPO_ROOT / "tests" / "fixtures"

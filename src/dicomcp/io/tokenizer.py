@@ -12,11 +12,11 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from dicomdiag.checks.base import UNDEFINED_LENGTH, FileContext, ParsedElement
-from dicomdiag.config import read_allowed_file
-from dicomdiag.dictionary import format_tag, vr_for_tag
-from dicomdiag.io.reader import ByteReader, TruncatedReadError
-from dicomdiag.registry.transfer_syntaxes import dataset_encoding
+from dicomcp.checks.base import UNDEFINED_LENGTH, FileContext, ParsedElement
+from dicomcp.config import read_allowed_file
+from dicomcp.dictionary import format_tag, vr_for_tag
+from dicomcp.io.reader import ByteReader, TruncatedReadError
+from dicomcp.registry.transfer_syntaxes import dataset_encoding
 
 LONG_LENGTH_VRS = {
     "OB",
@@ -99,9 +99,9 @@ def default_limits() -> ParseLimits:
             return default
 
     return ParseLimits(
-        max_elements=_int_env("DICOMDIAG_MAX_ELEMENTS", 1_000_000),
-        max_depth=_int_env("DICOMDIAG_MAX_DEPTH", MAX_DEPTH),
-        time_budget_s=_float_env("DICOMDIAG_PARSE_TIME_BUDGET_SEC", 10.0),
+        max_elements=_int_env("DICOMCP_MAX_ELEMENTS", 1_000_000),
+        max_depth=_int_env("DICOMCP_MAX_DEPTH", MAX_DEPTH),
+        time_budget_s=_float_env("DICOMCP_PARSE_TIME_BUDGET_SEC", 10.0),
     )
 
 

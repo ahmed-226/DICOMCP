@@ -2,14 +2,14 @@
 
 Prepares anonymized cases on the HOST (answers.json never enters the
 container), then per scenario runs a fresh container with the cases mounted
-read-only at /work/cases. The dicomdiag MCP server inside the image is the
+read-only at /work/cases. The dicomcp MCP server inside the image is the
 only tool surface in the tools condition; the baseline condition mounts a
 workdir without opencode.json (no MCP servers configured in a fresh image).
 
 Usage (host):
   python eval/run_docker_eval.py --model <provider/model> --condition tools \
       --out eval/results/docker-tools.jsonl [--limit N --offset M]
-Docker must be reachable as `docker` on PATH, or set $DICOMDIAG_DOCKER.
+Docker must be reachable as `docker` on PATH, or set $DICOMCP_DOCKER.
 Model credentials come from the environment (e.g. $OPENCODE_API_KEY /
 provider env vars) or a git-ignored eval/provider.local.json - never
 commit either. Prefer environment variables; see eval/README.md.
@@ -38,11 +38,11 @@ from run_eval import (  # noqa: E402
     blind_blobs,
 )
 
-IMAGE = "dicomdiag-eval"
+IMAGE = "dicomcp-eval"
 
 
 def docker_exe() -> list[str]:
-    explicit = os.environ.get("DICOMDIAG_DOCKER")
+    explicit = os.environ.get("DICOMCP_DOCKER")
     if explicit:
         return [explicit]
     found = shutil.which("docker")
@@ -87,13 +87,13 @@ def prepare_cases(staging: Path, condition: str) -> list[dict]:
     if condition == "tools":
         config["mcp"] = {
             "servers": {
-                "dicomdiag": {
+                "dicomcp": {
                     "type": "local",
-                    "command": ["python", "-m", "dicomdiag.server"],
+                    "command": ["python", "-m", "dicomcp.server"],
                     "cwd": ".",
                     "protocol": "legacy",
                     "codemode": False,
-                    "environment": {"DICOMDIAG_ALLOWED_DIRS": "/work/cases"},
+                    "environment": {"DICOMCP_ALLOWED_DIRS": "/work/cases"},
                 }
             }
         }
@@ -115,7 +115,7 @@ def run_one(
         "-w",
         "/work/cases",
         "-e",
-        "HOME=/home/dicomdiag",
+        "HOME=/home/dicomcp",
     ]
     for key, value in extra_env.items():
         cmd += ["-e", f"{key}={value}"]

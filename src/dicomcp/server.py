@@ -10,35 +10,35 @@ from __future__ import annotations
 
 from mcp.server.fastmcp import FastMCP
 
-from dicomdiag.runner import (
+from dicomcp.runner import (
     check_pixel_data as _check_pixel_data,
 )
-from dicomdiag.runner import (
+from dicomcp.runner import (
     compare_readers as _compare_readers,
 )
-from dicomdiag.runner import (
+from dicomcp.runner import (
     diagnose_path,
 )
-from dicomdiag.runner import (
+from dicomcp.runner import (
     dump_tags as _dump_tags,
 )
-from dicomdiag.runner import (
+from dicomcp.runner import (
     explain_code as _explain_code,
 )
-from dicomdiag.runner import (
+from dicomcp.runner import (
     find_truncation as _find_truncation,
 )
-from dicomdiag.runner import (
+from dicomcp.runner import (
     inspect_header as _inspect_header,
 )
-from dicomdiag.runner import (
+from dicomcp.runner import (
     list_failure_codes as _list_failure_codes,
 )
-from dicomdiag.runner import (
+from dicomcp.runner import (
     validate_directory as _validate_directory,
 )
 
-mcp = FastMCP("dicomdiag")
+mcp = FastMCP("dicomcp")
 
 
 @mcp.tool()

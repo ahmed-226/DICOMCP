@@ -1,6 +1,6 @@
 from conftest import fixture_path
 
-from dicomdiag import server
+from dicomcp import server
 
 
 def test_validate_file_tool():

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dicomdiag.checks.base import FileContext, Finding
-from dicomdiag.dictionary import format_tag
+from dicomcp.checks.base import FileContext, Finding
+from dicomcp.dictionary import format_tag
 
 STRING_VRS = {
     "AE",

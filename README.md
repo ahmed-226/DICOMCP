@@ -1,23 +1,20 @@
-# dicomdiag — DICOM Diagnostic MCP Server
+# DICOMCP
 
-dicomdiag is a local, read-only MCP server that lets an LLM agent diagnose
-**why a DICOM file fails to load** — missing `DICM` marker, truncated pixel
-data, wrong transfer syntax, inconsistent image attributes — using
-byte-level checks that work regardless of which viewer (Horos, Weasis,
-3D Slicer, …) rejected the file. The design contract is **code decides
-what is broken, the agent only explains it**: deterministic detectors emit
-findings from a fixed registry of 15 codes in ordered, gated stages (a
-fatal structural fault suppresses downstream semantic noise), and the
-agent ranks causes and writes the explanation without inventing codes.
+[![CI](https://github.com/ahmed-226/dicomcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-226/dicomcp/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![MCP](https://img.shields.io/badge/MCP-stdio-blue)](https://modelcontextprotocol.io/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#)
 
-> dicomdiag is a file-diagnostic tool, **not a medical device**, and must
-> not be used for clinical decisions. No real patient data was used in
-> this project: fixtures are synthetic and external samples are public
-> test files (see [THIRD_PARTY.md](THIRD_PARTY.md)).
+An MCP server that helps an AI agent explain **why a DICOM file fails to
+load** — missing `DICM` marker, truncated data, wrong transfer syntax,
+mismatched image attributes — no matter which viewer rejected it.
 
-CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (Linux +
-Windows × Python 3.10/3.12). _Add the GitHub Actions badge here once a
-git remote exists._
+The code decides what is broken; the agent only explains it. Checks run
+in stages, so a fatal structural problem (like truncation) stops further
+checks instead of producing misleading extra warnings.
+
+> This is a file-diagnostic tool, not a medical device. Do not use it for
+> clinical decisions. No real patient data was used in this project.
 
 ## Quickstart
 
@@ -27,45 +24,36 @@ python -m venv .venv
 # Windows (PowerShell):  .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 pytest -q
-```
-
-Run the server (stdio MCP transport — normally launched by your MCP
-client, below):
-
-```bash
-python -m dicomdiag.server   # or the `dicomdiag` console entry point
+python -m dicomcp.server   # normally started by your MCP client
 ```
 
 ### OpenCode
 
-This repo's `opencode.json` registers the server for OpenCode sessions
-opened in this directory (`python -m dicomdiag.server`, cwd = repo
-root). Run `/mcps` to see `dicomdiag ✓ connected`. Activate the venv
-(so `python` finds the installed package) or adjust the command locally
-— do not commit an absolute local path. See
-[`examples/opencode.example.json`](examples/opencode.example.json).
+Copy [`examples/opencode.example.json`](examples/opencode.example.json)
+to `opencode.json` in this folder (that file is git-ignored — it's your
+local config). Activate the venv first (so `python` finds the installed
+package), then run `/mcps` — you should see `dicomcp` connected.
 
-### Generic MCP client
+### Other MCP clients
 
 ```json
 {
   "mcpServers": {
-    "dicomdiag": {
+    "dicomcp": {
       "command": "python",
-      "args": ["-m", "dicomdiag.server"],
-      "env": { "DICOMDIAG_ALLOWED_DIRS": "." }
+      "args": ["-m", "dicomcp.server"],
+      "env": { "DICOMCP_ALLOWED_DIRS": "." }
     }
   }
 }
 ```
 
-(`examples/mcp-generic.example.json`.) Then ask the agent, e.g.
-*"Why does `broken.dcm` (in the allowed directory) fail to open?"*
+Then ask the agent, for example: *"Why does `broken.dcm` fail to open?"*
+The file must be inside an allowed directory (see Configuration).
 
-## Demo
+## Example
 
-Example diagnosis (tool output verbatim for
-`tests/fixtures/truncated_overrun.dcm`; agent wording illustrative):
+For a truncated file, `validate_file` returns:
 
 ```json
 {
@@ -73,8 +61,6 @@ Example diagnosis (tool output verbatim for
   "verdict": "unloadable",
   "findings": [{
     "code": "ELEMENT_LENGTH_OVERRUN",
-    "severity": "fatal",
-    "category": "structural",
     "offset": 552,
     "tag": "(7FE0,0010)",
     "evidence": {"declared_length": 24, "remaining_bytes": 19}
@@ -83,156 +69,64 @@ Example diagnosis (tool output verbatim for
 }
 ```
 
-Agent: *"The file is truncated: PixelData `(7FE0,0010)` at offset 552
-declares 24 bytes but only 19 remain (`ELEMENT_LENGTH_OVERRUN`, fatal).
-Re-export or re-transfer the file; the downstream checks were skipped
-because the structural fault makes them unreliable."*
+The agent can then explain in plain words: PixelData declares 24 bytes
+but only 19 remain, so the file was probably truncated when it was
+written or transferred — re-export or re-transfer it.
 
-> 📹 **Demo recording: placeholder** — a short screen recording of this
-> flow will be added by the project owner. (Not yet recorded; nothing
-> above depends on it.)
+## Tools
 
-## Tools (9)
-
-| Tool | Purpose |
+| Tool | What it does |
 |---|---|
-| `validate_file(path)` | Full diagnosis: verdict + findings (code, severity, category, offset, tag, evidence, likely causes, next step), skipped stages |
-| `inspect_header(path)` | DICM marker, file size, transfer syntax, SOP class/instance |
-| `dump_tags(path, group?, keyword?, max_value_bytes=64, include_sensitive=false)` | Elements with tag/VR/length/offset; patient values redacted by default, PixelData never returned |
-| `check_pixel_data(path)` | Expected vs actual pixel bytes, compression + decoder status |
-| `find_truncation(path)` | Last valid offset, first broken offset, reason |
-| `compare_readers(path)` | Differential check: pydicom strict/`force`, GDCM and `dcmdump` (optional readers report `unavailable`) |
-| `validate_directory(path)` | Series-level: files grouped by SeriesInstanceUID; duplicate/missing slices, inconsistent Rows/Columns/orientation/spacing |
-| `list_failure_codes(category?)` | The registered diagnostic vocabulary |
-| `explain_code(code)` | One registry entry in detail |
+| `validate_file` | Full diagnosis with codes, offsets, and evidence |
+| `inspect_header` | DICM marker, size, transfer syntax, SOP identifiers |
+| `dump_tags` | List elements (tag/VR/length/offset); patient values redacted by default |
+| `check_pixel_data` | Expected vs actual pixel-data size |
+| `find_truncation` | Where the file breaks |
+| `compare_readers` | Ask pydicom/GDCM/DCMTK what they think |
+| `validate_directory` | Check a whole series for missing/duplicate slices |
+| `list_failure_codes` | List all diagnosis codes |
+| `explain_code` | Explain one code |
 
-## Finding codes (15)
+Codes are grouped by category: container, structural, transfer syntax,
+semantic, encoding. Use `list_failure_codes` to see them all.
 
-| Code | Category | Severity | Summary |
-|---|---|---|---|
-| `NO_DICM_MARKER` | container | error | Bytes 128-131 do not contain the 'DICM' prefix. |
-| `ELEMENT_LENGTH_OVERRUN` | structural | fatal | A data element's declared length extends past the end of the file. |
-| `UNCLOSED_UNDEFINED_LENGTH` | structural | fatal | An undefined-length element never reaches its delimiter (FFFE,E0DD). |
-| `ODD_LENGTH_VALUE` | structural | warning | A string-valued element has an odd length; DICOM values are padded to even length. |
-| `PARSE_LIMIT_EXCEEDED` | structural | fatal | Parsing stopped because a configured resource limit was reached. |
-| `UNKNOWN` | structural | warning | An anomaly was detected that no registered check explains. |
-| `UNKNOWN_TRANSFER_SYNTAX` | transfer_syntax | error | The transfer syntax UID is not a registered DICOM transfer syntax. |
-| `TRANSFER_SYNTAX_UNDETERMINED` | transfer_syntax | warning | The dataset encoding could not be determined from file meta; an assumed encoding was used. |
-| `UNSUPPORTED_TRANSFER_SYNTAX` | transfer_syntax | warning | Recognised syntax this server does not parse (deflated datasets need inflation) — a tool limitation, not necessarily corruption. |
-| `DECODER_NOT_AVAILABLE` | transfer_syntax | warning | Pixel data uses a compressed transfer syntax and no decoder is available here. |
-| `MISSING_REQUIRED_ATTRIBUTE` | semantic | error | An attribute required for an image storage object is absent. |
-| `PIXEL_LENGTH_MISMATCH` | semantic | error | Pixel Data length does not equal Rows × Columns × SamplesPerPixel × bytesPerSample × frames. |
-| `INCONSISTENT_ATTRIBUTE` | semantic | warning | Related attributes contradict each other (see evidence.field). |
-| `SERIES_INCONSISTENCY` | semantic | warning | Files in one series disagree with each other (see evidence.kind). |
-| `CHARACTER_SET_MISMATCH` | encoding | warning | SpecificCharacterSet declares a character set that is not recognised. |
+## Configuration
 
-## Evidence
+All optional environment variables:
 
-Validation of the *detectors* (not the agent): 78 tests pass (1 skipped —
-the symlink test needs privilege on Windows); a seeded fuzz run of
-10,000 iterations had 0 crashes/hangs/unregistered codes
-([CHANGELOG.md](CHANGELOG.md)); the tokenizer matches DCMTK `dcmdump`
-element-for-element on compared fixtures (585/585 elements, 444/444
-reconstructed offsets — [docs/crosscheck.md](docs/crosscheck.md)); a
-157-file pydicom smoke run had 0 crashes (74 clean / 52 warnings-only /
-27 likely-load-failure / 4 unloadable — [docs/triage.md](docs/triage.md));
-an external sweep of 17 local test files (GDCM bug files + OSS-Fuzz
-seeds) gave 12 clean / 2 warnings / 1 likely-failure / 2 unloadable
-([docs/external-results.md](docs/external-results.md)).
+| Variable | Default | Meaning |
+|---|---|---|
+| `DICOMCP_ALLOWED_DIRS` | current folder | Folders the server may read (`os.pathsep`-separated) |
+| `DICOMCP_MAX_FILE_BYTES` | 536870912 (512 MiB) | Largest file accepted |
+| `DICOMCP_MAX_ELEMENTS` | 1000000 | Parse limit |
+| `DICOMCP_MAX_DEPTH` | 50 | Parse limit on nesting |
+| `DICOMCP_PARSE_TIME_BUDGET_SEC` | 10 | Parse time budget |
+| `DICOMCP_DCMDUMP` | — | Path to a `dcmdump` binary for `compare_readers` |
 
-Agent evaluation (25 scenarios: valid controls + largely single-fault
-fixtures + 4 generated held-out variants; rubric in
-[eval/README.md](eval/README.md)):
+The server is read-only and runs locally over stdio. Text taken from
+DICOM files is treated as untrusted data (sanitized and flagged), never
+as instructions. See [SECURITY.md](SECURITY.md) before pointing a remote
+model at real files — **use only synthetic or de-identified data with
+remote models.**
 
-| Run | Correct / completed | False alarms | INFRA excluded | Source |
-|---|---|---|---|---|
-| Docker, nemotron, tools | 23/23 | 0/6 | 2 | [docs/evaluation-docker.md](docs/evaluation-docker.md) |
-| Docker, nemotron, baseline | 0/4 | 4/4 | 21 | [docs/evaluation-docker.md](docs/evaluation-docker.md) |
-| Docker remaining, hy4 / iceman, baseline | 0/5; 3/15 | 1/1 each | 16; 1 | [docs/evaluation-docker.md](docs/evaluation-docker.md) |
-| Native earlier, muse-ember / deepseek, tools | 25/25; 19/20 | 0/6; 1/5 | 0; 5 | [docs/evaluation.md](docs/evaluation.md) |
+## Limitations
 
-**Do the tools improve accuracy? On this evidence, that has not been
-shown.** Tools 23/23 must not be read as proof of value: the completed
-Docker baseline (0/4) is a different case subset (all valid controls,
-which the shared prompt primes as failures by asserting "a viewer
-failed to load" the file), different models completed different chunks
-under free-quota exhaustion, and the native baseline completed zero
-runs. A baseline figure of 24/25 reported by the project owner has no
-transcript in this repo, so it is not cited here; if it was produced
-with shell/Python available it is a different condition (B) from the
-no-tools baseline (A) — see [eval/README.md](eval/README.md) for the
-condition definitions, rubric, and full analysis, and
-[docs/evaluation-next.md](docs/evaluation-next.md) for the harder,
-like-for-like evaluation proposed (not yet built, pending owner
-approval). Held-out limitation: the held-out variants were generated
-by this same system, not a third party, and the models were free-tier
-models of limited capability — no claims about stronger models.
-
-## Security model
-
-Local stdio, **read-only**, path-allowlisted (`DICOMDIAG_ALLOWED_DIRS`,
-symlinks/`..` resolved, default cwd only), size-capped (512 MiB
-default, whole file in memory), parse-limited (elements/depth/time →
-`PARSE_LIMIT_EXCEEDED`, never a hang), output sanitized and flagged
-`untrusted_value` (controls stripped, markup escaped, length capped —
-DICOM tag values are data, never instructions), patient-identifying
-values redacted by default. Full threat model, mitigations, and
-residual risks (including: remote model APIs receive tool output, so
-use only synthetic or public de-identified data, never PHI):
-[SECURITY.md](SECURITY.md).
-
-Configuration (all optional): `DICOMDIAG_ALLOWED_DIRS`,
-`DICOMDIAG_MAX_FILE_BYTES` (536870912), `DICOMDIAG_MAX_ELEMENTS`
-(1000000), `DICOMDIAG_MAX_DEPTH` (50),
-`DICOMDIAG_PARSE_TIME_BUDGET_SEC` (10), `DICOMDIAG_DCMDUMP` (path to a
-`dcmdump` binary for `compare_readers`).
-
-## Known limitations — and what was not verified
-
-- Compressed pixel data (JPEG/JPEG-LS/JPEG 2000/RLE) is **detected, not
-  decoded** (`DECODER_NOT_AVAILABLE`); deflated datasets are not
-  inflated (`UNSUPPORTED_TRANSFER_SYNTAX`).
-- Per-SOP-class required-attribute rules are **minimal** (a small
-  image-storage set); this is not a full conformance validator.
-- GDCM reader support is best-effort and **unavailable on Windows**
-  (the PyPI wheel fails to load native DLLs); `compare_readers`
-  reports it `unavailable` instead of failing.
-- DIMSE and DICOMweb are out of scope; no file writing, no network.
-- **Not verified:** third-party broken files (held-out set is
-  self-generated); stronger/non-free models; viewer-specific error
-  mapping (no viewer screenshots recorded yet); like-for-like
-  tools-vs-baseline accuracy (see Evidence); compressed-pixel decoding.
-  Details: [docs/limitations.md](docs/limitations.md).
+Compressed pixel data is detected but not decoded; required-attribute
+checks cover a minimal set; GDCM is unavailable on Windows. Full list:
+[docs/limitations.md](docs/limitations.md). How it works internally:
+[docs/architecture.md](docs/architecture.md).
 
 ## Development
 
 ```bash
-pip install -e ".[dev]"     # pytest, ruff, mypy
-pytest -q                   # 78 passed, 1 skipped (Windows symlink)
-make fixtures               # regenerate synthetic fixtures
-make fuzz                   # 500 seeded iterations (CI-sized)
-python scripts/fuzz.py --iterations 10000 --seed 1234
-make crosscheck             # tokenizer vs DCMTK dcmdump (needs dcmdump)
-make lint typecheck         # ruff + mypy (src/)
-make eval-build eval-run eval-score   # Docker eval (see eval/README.md)
+pytest -q
+make fixtures    # regenerate test fixtures
+make fuzz        # short fuzz pass
+make lint typecheck
+make crosscheck  # compare against DCMTK dcmdump (needs dcmdump)
 ```
 
-`scripts/make_fixtures.py` builds a tiny synthetic phantom DICOM with
-pydicom and derives one broken variant per code; tests assert each
-fixture yields exactly its code and valid files yield nothing. CI
-(`.github/workflows/ci.yml`) runs lint, type-check, tests and a short
-500-iteration fuzz on Linux + Windows, plus a build-only job for
-`eval/Dockerfile` (no model calls, no secrets). To add a finding code,
-follow [CONTRIBUTING.md](CONTRIBUTING.md) — codes come only from
-reproducible failures. Architecture:
-[docs/architecture.md](docs/architecture.md); all docs:
-[docs/README.md](docs/README.md); status: [docs/STATUS.md](docs/STATUS.md).
+## License
 
-## License and third-party data
-
-MIT — see [LICENSE](LICENSE) (replace the "dicomdiag contributors"
-placeholder with the owner's name before publishing). Third-party
-dependencies and data, with licenses and sources: [THIRD_PARTY.md](THIRD_PARTY.md).
-Committed data is our own synthetic fixtures only; GDCM test files
-(upstream: no license detected) and DCMTK tools stay local under
-git-ignored `data/external/` and `tools/` and are never redistributed.
+License file to be added by the maintainer via GitHub. Third-party
+dependencies and data are listed in [THIRD_PARTY.md](THIRD_PARTY.md).

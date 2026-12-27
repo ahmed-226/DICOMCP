@@ -40,7 +40,7 @@ def download(url: str, dest: Path) -> None:
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
     print(f"fetch {url} -> {dest.relative_to(REPO_ROOT)}")
-    req = urllib.request.Request(url, headers={"User-Agent": "dicomdiag-fetcher"})
+    req = urllib.request.Request(url, headers={"User-Agent": "dicomcp-fetcher"})
     with urllib.request.urlopen(req, timeout=120) as resp, dest.open("wb") as fh:
         while chunk := resp.read(1 << 16):
             fh.write(chunk)

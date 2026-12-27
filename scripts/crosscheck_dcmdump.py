@@ -6,7 +6,7 @@ our tokenizer and dcmdump, and additionally reconstructs expected offsets
 from dcmdump's lengths alone for flat (non-sequence) files.
 
 Usage: python scripts/crosscheck_dcmdump.py [files...] [--report docs/crosscheck.md]
-DCMTK location: $DICOMDIAG_DCMDUMP or tools/dcmtk/*/bin/dcmdump[.exe].
+DCMTK location: $DICOMCP_DCMDUMP or tools/dcmtk/*/bin/dcmdump[.exe].
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from dicomdiag.io.tokenizer import LONG_LENGTH_VRS, tokenize_bytes  # noqa: E402
+from dicomcp.io.tokenizer import LONG_LENGTH_VRS, tokenize_bytes  # noqa: E402
 
 LINE_RE = re.compile(
     r"^\s*\((?P<group>[0-9a-fA-F]{4}),(?P<elem>[0-9a-fA-F]{4})\)\s+(?P<vr>\S+)\b.*?"
@@ -33,7 +33,7 @@ UNDEFINED = 0xFFFFFFFF
 
 
 def find_dcmdump() -> Path | None:
-    env = os.environ.get("DICOMDIAG_DCMDUMP")
+    env = os.environ.get("DICOMCP_DCMDUMP")
     if env and Path(env).exists():
         return Path(env)
     candidates = sorted(REPO_ROOT.glob("tools/dcmtk/*/bin/dcmdump*"))
@@ -117,7 +117,7 @@ def main() -> int:
     dcmdump = find_dcmdump()
     if dcmdump is None:
         print(
-            "dcmdump not found: install DCMTK into tools/ or set DICOMDIAG_DCMDUMP", file=sys.stderr
+            "dcmdump not found: install DCMTK into tools/ or set DICOMCP_DCMDUMP", file=sys.stderr
         )
         return 2
 

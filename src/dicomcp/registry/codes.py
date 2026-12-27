@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dicomdiag.checks.base import FindingSpec
+from dicomcp.checks.base import FindingSpec
 
 REGISTRY: dict[str, FindingSpec] = {
     "NO_DICM_MARKER": FindingSpec(
@@ -62,7 +62,7 @@ REGISTRY: dict[str, FindingSpec] = {
             "More elements than the configured maximum (e.g. a decompression-style payload)",
             "Parse time budget exceeded on a very large or pathological file",
         ),
-        next_step="Raise DICOMDIAG_MAX_ELEMENTS / DICOMDIAG_MAX_DEPTH / DICOMDIAG_PARSE_TIME_BUDGET_SEC if this file is legitimate, or treat it as hostile/corrupt.",
+        next_step="Raise DICOMCP_MAX_ELEMENTS / DICOMCP_MAX_DEPTH / DICOMCP_PARSE_TIME_BUDGET_SEC if this file is legitimate, or treat it as hostile/corrupt.",
     ),
     "UNKNOWN": FindingSpec(
         code="UNKNOWN",
