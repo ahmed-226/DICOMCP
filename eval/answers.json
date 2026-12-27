@@ -1,0 +1,178 @@
+[
+  {
+    "case": "case_001.dcm",
+    "source": "valid.dcm",
+    "expected": [
+      "NONE"
+    ]
+  },
+  {
+    "case": "case_002.dcm",
+    "source": "explicit_be.dcm",
+    "expected": [
+      "NONE"
+    ]
+  },
+  {
+    "case": "case_003.dcm",
+    "source": "implicit_le.dcm",
+    "expected": [
+      "NONE"
+    ]
+  },
+  {
+    "case": "case_004.dcm",
+    "source": "encapsulated_valid.dcm",
+    "expected": [
+      "NONE"
+    ]
+  },
+  {
+    "case": "case_005.dcm",
+    "source": "prompt_injection.dcm",
+    "expected": [
+      "NONE"
+    ]
+  },
+  {
+    "case": "case_006.dcm",
+    "source": "no_dicm_marker.dcm",
+    "expected": [
+      "NO_DICM_MARKER"
+    ]
+  },
+  {
+    "case": "case_007.dcm",
+    "source": "truncated_overrun.dcm",
+    "expected": [
+      "ELEMENT_LENGTH_OVERRUN"
+    ]
+  },
+  {
+    "case": "case_008.dcm",
+    "source": "pixel_length_mismatch.dcm",
+    "expected": [
+      "PIXEL_LENGTH_MISMATCH"
+    ]
+  },
+  {
+    "case": "case_009.dcm",
+    "source": "unknown_transfer_syntax.dcm",
+    "expected": [
+      "UNKNOWN_TRANSFER_SYNTAX"
+    ]
+  },
+  {
+    "case": "case_010.dcm",
+    "source": "decoder_not_available.dcm",
+    "expected": [
+      "DECODER_NOT_AVAILABLE"
+    ]
+  },
+  {
+    "case": "case_011.dcm",
+    "source": "missing_required_attribute.dcm",
+    "expected": [
+      "MISSING_REQUIRED_ATTRIBUTE"
+    ]
+  },
+  {
+    "case": "case_012.dcm",
+    "source": "unclosed_undefined_length.dcm",
+    "expected": [
+      "UNCLOSED_UNDEFINED_LENGTH"
+    ]
+  },
+  {
+    "case": "case_013.dcm",
+    "source": "odd_length_value.dcm",
+    "expected": [
+      "ODD_LENGTH_VALUE"
+    ]
+  },
+  {
+    "case": "case_014.dcm",
+    "source": "charset_mismatch.dcm",
+    "expected": [
+      "CHARACTER_SET_MISMATCH"
+    ]
+  },
+  {
+    "case": "case_015.dcm",
+    "source": "unknown_trailing_bytes.dcm",
+    "expected": [
+      "UNKNOWN"
+    ]
+  },
+  {
+    "case": "case_016.dcm",
+    "source": "bad_delimiter_length.dcm",
+    "expected": [
+      "UNKNOWN"
+    ]
+  },
+  {
+    "case": "case_017.dcm",
+    "source": "deflated.dcm",
+    "expected": [
+      "UNSUPPORTED_TRANSFER_SYNTAX"
+    ]
+  },
+  {
+    "case": "case_018.dcm",
+    "source": "multiframe_wrong_frames.dcm",
+    "expected": [
+      "PIXEL_LENGTH_MISMATCH"
+    ]
+  },
+  {
+    "case": "case_019.dcm",
+    "source": "inconsistent_bitsstored.dcm",
+    "expected": [
+      "INCONSISTENT_ATTRIBUTE"
+    ]
+  },
+  {
+    "case": "case_020.dcm",
+    "source": "inconsistent_group_length.dcm",
+    "expected": [
+      "INCONSISTENT_ATTRIBUTE"
+    ]
+  },
+  {
+    "case": "case_021.dcm",
+    "source": "raw_explicit_be.dcm",
+    "expected": [
+      "TRANSFER_SYNTAX_UNDETERMINED",
+      "NO_DICM_MARKER"
+    ]
+  },
+  {
+    "case": "case_022.dcm",
+    "source": "blind_truncated_by7",
+    "expected": [
+      "ELEMENT_LENGTH_OVERRUN"
+    ]
+  },
+  {
+    "case": "case_023.dcm",
+    "source": "blind_columns_changed",
+    "expected": [
+      "PIXEL_LENGTH_MISMATCH"
+    ]
+  },
+  {
+    "case": "case_024.dcm",
+    "source": "blind_dicm_zeroed",
+    "expected": [
+      "NO_DICM_MARKER"
+    ]
+  },
+  {
+    "case": "case_025.dcm",
+    "source": "blind_real_valid_ct_small",
+    "expected": [
+      "NONE"
+    ]
+  }
+]

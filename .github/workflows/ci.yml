@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: test (${{ matrix.os }} / py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install (dev extras)
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check src tests scripts eval
+          ruff format --check src tests scripts eval
+      - name: Type-check (src/)
+        run: mypy src
+      - name: Tests (symlink tests skip on Windows without privilege)
+        run: python -m pytest -q
+      - name: Short seeded fuzz (500 iterations)
+        run: python scripts/fuzz.py --iterations 500 --seed 1234
+
+  eval-image:
+    name: Build evaluation Dockerfile (build only, no model calls, no secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build evaluation image
+        run: docker build -f eval/Dockerfile -t dicomdiag-eval:ci .

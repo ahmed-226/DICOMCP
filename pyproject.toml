@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dicomdiag"
+version = "0.1.0"
+description = "MCP server that diagnoses why a DICOM file fails to load"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+# TODO(owner): add Homepage/Repository URLs below once a git remote exists.
+# [project.urls]
+# Homepage = "https://github.com/<owner>/<repo>"
+# Repository = "https://github.com/<owner>/<repo>"
+authors = [{ name = "dicomdiag contributors" }]
+keywords = ["DICOM", "MCP", "diagnostics", "medical-imaging"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "pydicom>=2.4,<4",
+    "mcp>=1.2,<2",
+]
+
+[project.optional-dependencies]
+# Backwards-compatible alias for the old `.[test]` extra.
+test = ["pytest>=7"]
+dev = [
+    "pytest>=7",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+# Optional GDCM reader for compare_readers (best-effort; reports
+# "unavailable" where the wheel cannot load, e.g. on Windows).
+readers = ["gdcm"]
+
+[project.scripts]
+dicomdiag = "dicomdiag.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "PLW", "ISC", "RUF100"]
+# E501: `ruff format` is the line-length authority; long registry/data
+# strings are exempt from the lint rule. PLW1510 is fixed at call sites.
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+files = "src"
+ignore_missing_imports = true
+warn_redundant_casts = true
+warn_unused_ignores = false
+no_implicit_reexport = false
+
+[[tool.mypy.overrides]]
+module = "gdcm"
+ignore_missing_imports = true
